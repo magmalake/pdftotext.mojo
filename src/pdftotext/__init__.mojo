@@ -1,4 +1,4 @@
-"""`pdf` — extract text from a PDF document (v1, from scratch in Mojo).
+"""`pdftotext` — extract text from a PDF document (v1, from scratch in Mojo).
 
 Pipeline:
   1. Scan the file for `stream … endstream` objects.
@@ -13,7 +13,7 @@ xref/page-tree-accurate stream selection, `/ToUnicode` CMaps, CID/Type0 fonts,
 LZW/ASCII85 filters, encrypted PDFs, OCR. Those are the next phases — see README.
 """
 
-from pdf._zlib import zlib_inflate
+from pdftotext._zlib import zlib_inflate
 
 
 # ── byte helpers ─────────────────────────────────────────────────────────────

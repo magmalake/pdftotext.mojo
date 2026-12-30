@@ -1,9 +1,9 @@
 """PDF extraction gate: content-stream text ops + a FlateDecode round-trip
 (deflate a content stream via deflate.mojo, assemble a minimal PDF, extract)."""
 
-from pdf import extract_text, extract_content, read_file
-from pdf import _collect_frags, _layout_frags, FontTable
-from pdf._zlib import _adler32, zlib_inflate
+from pdftotext import extract_text, extract_content, read_file
+from pdftotext import _collect_frags, _layout_frags, FontTable
+from pdftotext._zlib import _adler32, zlib_inflate
 from deflate import deflate
 
 

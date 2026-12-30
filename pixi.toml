@@ -1,26 +1,23 @@
 [workspace]
 name = "pdftotext"
-version = "0.1.3"
-authors = ["Marius S <marius@seritan.net>"]
-description = "A from-scratch PDF-to-text extractor in Mojo. Depends on zlib.mojo for FlateDecode."
+version = "0.2.0"
+authors = ["Marius S <39998+winding-lines@users.noreply.github.com>"]
+description = "A from-scratch PDF-to-text extractor in Mojo. Uses deflate.mojo for FlateDecode."
 preview = ["pixi-build"]
 channels = [
-    "https://conda.modular.com/max-nightly",
+    "https://conda.modular.com/max",
     "conda-forge",
 ]
-platforms = ["osx-arm64", "linux-64", "linux-aarch64"]
+platforms = ["osx-arm64", "linux-64"]
 
 [dependencies]
-mojo = "==1.0.0"
-# Dev inside the millfolio workspace: build the sibling checkout (mojopkg +
-# zlib shim) straight into this env — no -I flags, no manual ffi step.
-zlib-mojo = { path = "../zlib.mojo" }
-# zlib for the FlateDecode shim (built from the sibling zlib.mojo checkout).
-zlib = ">=1.3.1,<2"
+mojo = "==1.3.0"
+# DEFLATE in pure Mojo, from GitHub at its v0.3.6 release.
+deflate-mojo = { git = "https://github.com/magmalake/deflate.mojo", rev = "8541a388f9fa192d75bab7869ba2d66903f6851b" }
 
 [tasks]
-build = { cmd = "mkdir -p build && mojo build src/main.mojo -I src -o build/pdftotext" }
-test  = { cmd = "mkdir -p build && mojo build test/pdf_test.mojo -I src -o build/pdf-test && ./build/pdf-test" }
+build = { cmd = "mkdir -p build && mojo build src/main.mojo -I src -I $CONDA_PREFIX/lib/mojo -o build/pdftotext" }
+test  = { cmd = "mkdir -p build && mojo build test/pdf_test.mojo -I src -I $CONDA_PREFIX/lib/mojo -o build/pdf-test && ./build/pdf-test" }
 # Extract text from a PDF: pixi run extract -- path/to/file.pdf
 extract = { cmd = "./build/pdftotext", depends-on = ["build"] }
 
@@ -28,24 +25,31 @@ extract = { cmd = "./build/pdftotext", depends-on = ["build"] }
 # Conda package name is pdftotext; the Mojo import stays `from pdf import …`.
 [package]
 name = "pdftotext"
-version = "0.1.3"
+version = "0.2.0"
+description = "A from-scratch PDF-to-text extractor in Mojo. Uses deflate.mojo for FlateDecode."
+repository = "https://github.com/magmalake/pdftotext.mojo"
+license = "Apache-2.0"
+license-file = "LICENSE"
 
 [package.build]
-backend = { name = "pixi-build-mojo", version = "0.*" }
+backend = { name = "pixi-build-mojo", version = "0.3.*" }
 
 [package.build.config.pkg]
 path = "src/pdf"
 name = "pdf"
-# Resolve mojopkg host-dependencies (zlib-mojo) from the host prefix.
+# pixi-build-mojo 0.3 ships a library as source by default; keep the
+# precompiled package (.mojoc) that consumers have always installed.
+format = "precompiled"
+# deflate-mojo arrives precompiled in the host prefix; put it on the import path.
 extra-args = ["-I", "$PREFIX/lib/mojo"]
 
 [package.host-dependencies]
-mojo-compiler = "==1.0.0"
-zlib-mojo = { git = "https://github.com/millfolio/zlib.mojo.git", rev = "f243ffab8dd7a84bce07eeced59053cc7a315e3d" }
+mojo-compiler = "==1.3.0"
+deflate-mojo = { git = "https://github.com/magmalake/deflate.mojo", rev = "8541a388f9fa192d75bab7869ba2d66903f6851b" }
 
 [package.build-dependencies]
-mojo-compiler = "==1.0.0"
+mojo-compiler = "==1.3.0"
 
 [package.run-dependencies]
-mojo-compiler = "==1.0.0"
-zlib-mojo = { git = "https://github.com/millfolio/zlib.mojo.git", rev = "f243ffab8dd7a84bce07eeced59053cc7a315e3d" }
+mojo-compiler = "==1.3.0"
+deflate-mojo = { git = "https://github.com/magmalake/deflate.mojo", rev = "8541a388f9fa192d75bab7869ba2d66903f6851b" }

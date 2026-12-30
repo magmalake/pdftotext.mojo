@@ -4,45 +4,19 @@
     pdftotext --info <file.pdf>           print object/page counts (no text)
     pdftotext --help
 
-Run it via `tools/pdftotext` (resolves the zlib shim) or `pixi run extract -- …`.
+Run it via `tools/pdftotext` or `pixi run extract -- …`.
 Control characters in extracted text are escaped (\\xNN) so output never garbles
-the terminal; if the zlib decoder can't load, it exits with an error rather than
-emitting raw compressed bytes.
+the terminal.
 """
 
 from std.sys import argv
 from pdf import read_file, extract_text, _build_objmap, page_objs
-from zlib import inflate
 
 
 def _usage():
     print("usage: pdftotext [--info] <file.pdf> [more.pdf ...]")
     print("  -i, --info   print object/page counts instead of the text")
     print("  -h, --help   show this help")
-
-
-def _zlib_ok() -> Bool:
-    """Self-check: inflate a tiny known buffer (zlib of 'ok' -> 2 bytes). Fails if
-    libzlibmojo.so can't be loaded — in which case PDF /FlateDecode can't decode.
-    """
-    var probe = List[Int]()
-    probe.append(0x78)
-    probe.append(0x9C)
-    probe.append(0xCB)
-    probe.append(0xCF)
-    probe.append(0x06)
-    probe.append(0x00)
-    probe.append(0x01)
-    probe.append(0x4B)
-    probe.append(0x00)
-    probe.append(0xDB)
-    var b = List[UInt8]()
-    for i in range(len(probe)):
-        b.append(UInt8(probe[i]))
-    try:
-        return len(inflate(b)) == 2
-    except:
-        return False
 
 
 def _hexdigit(n: Int) -> String:
@@ -80,17 +54,6 @@ def main() raises:
 
     if len(files) == 0:
         _usage()
-        return
-
-    # Text extraction needs the zlib shim for /FlateDecode. Fail loudly rather
-    # than silently dropping (or worse, dumping) compressed bytes.
-    if not info and not _zlib_ok():
-        print("error: cannot load the zlib decoder (libzlibmojo.so) —")
-        print("  PDF /FlateDecode streams can't be decompressed.")
-        print(
-            "  Run via 'tools/pdftotext <file>' (it sets CONDA_PREFIX), or set"
-        )
-        print("  CONDA_PREFIX to the pixi env so the shim resolves.")
         return
 
     for fi in range(len(files)):

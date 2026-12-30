@@ -2,7 +2,7 @@
 
 Pipeline:
   1. Scan the file for `stream … endstream` objects.
-  2. Inflate the ones marked `/FlateDecode` (via zlib.mojo); pass others through.
+  2. Inflate the ones marked `/FlateDecode` (via deflate.mojo); pass others through.
   3. From each *content* stream (those containing `BT`), pull the shown strings —
      literal `(…)` and hex `<…>` operands of the text operators — inserting line
      breaks on the positioning operators (Td/TD/Tm/T*/'/").
@@ -13,7 +13,7 @@ xref/page-tree-accurate stream selection, `/ToUnicode` CMaps, CID/Type0 fonts,
 LZW/ASCII85 filters, encrypted PDFs, OCR. Those are the next phases — see README.
 """
 
-from zlib import inflate
+from pdf._zlib import zlib_inflate
 
 
 # ── byte helpers ─────────────────────────────────────────────────────────────
@@ -79,7 +79,7 @@ def _hexval(c: UInt8) -> Int:
 
 def decode_streams(data: List[UInt8]) raises -> List[List[UInt8]]:
     """Return the decoded bytes of every content stream (those containing `BT`),
-    inflating `/FlateDecode` streams via zlib.mojo."""
+    inflating `/FlateDecode` streams via deflate.mojo."""
     var kw_stream = _ascii("stream")
     var kw_endstream = _ascii("endstream")
     var kw_flate = _ascii("/FlateDecode")
@@ -120,7 +120,7 @@ def decode_streams(data: List[UInt8]) raises -> List[List[UInt8]]:
         var decoded: List[UInt8]
         if _window_has(data, kw_flate, lo, s):
             try:
-                decoded = inflate(raw)
+                decoded = zlib_inflate(raw)
             except:
                 continue  # not actually inflatable — skip
         else:
@@ -1008,12 +1008,11 @@ def decode_object_stream(
         raw.append(data[i])
     if _window_has(data, _ascii("/FlateDecode"), start, s):
         try:
-            return inflate(raw)
+            return zlib_inflate(raw)
         except:
-            # Inflate failed (corrupt stream, or the zlib shim couldn't load —
-            # e.g. run bare without CONDA_PREFIX). NEVER emit the raw compressed
-            # bytes as "text"; drop the stream so the failure shows as missing
-            # text, not terminal-garbling binary.
+            # Corrupt stream. NEVER emit the raw compressed bytes as "text";
+            # drop the stream so the failure shows as missing text, not
+            # terminal-garbling binary.
             return List[UInt8]()
     return raw^
 

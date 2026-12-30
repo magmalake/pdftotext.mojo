@@ -1,14 +1,12 @@
 # pdftotext.mojo
 
-[![mojoshelf](https://mojoshelf.org/badge/pdftotext.svg)](https://mojoshelf.org/tins/pdftotext) [![mojo nightly](https://mojoshelf.org/badge/pdftotext/nightly.svg)](https://mojoshelf.org/tins/pdftotext)
+[![Mojo Forge](https://img.shields.io/badge/Mojo_Forge-pdf-0ea5e9)](https://prefix.dev/channels/mojo-forge/packages/pdf) [![CI](https://github.com/magmalake/pdftotext.mojo/actions/workflows/ci.yml/badge.svg)](https://github.com/magmalake/pdftotext.mojo/actions/workflows/ci.yml)
 
-> 💬 **Community:** questions, ideas, and show-and-tell live in [GitHub Discussions](https://github.com/millfolio/millfolio/discussions).
-
-> Part of [**millfolio**](https://millfolio.app) — local-first tooling in Mojo.
+Part of [**magmalake**](https://magmalake.org) — data lake building blocks in Mojo.
 
 A **from-scratch PDF → text** extractor in Mojo. No C PDF engine, no Python — it
-parses the PDF itself and decompresses `/FlateDecode` streams via
-[zlib.mojo](https://github.com/millfolio/zlib.mojo). Built for headgate's
+parses the PDF itself and decompresses `/FlateDecode` streams with
+[deflate.mojo](https://github.com/magmalake/deflate.mojo). Built for headgate's
 [document mode](https://github.com/millfolio/headgate/blob/main/DOCUMENT-MODE.md):
 extract text from your files locally, so the bytes never leave the machine.
 
@@ -16,7 +14,7 @@ extract text from your files locally, so the bytes never leave the machine.
 
 ```
 PDF bytes ─▶ find `stream … endstream` objects
-          ─▶ inflate the `/FlateDecode` ones (zlib.mojo)
+          ─▶ inflate the `/FlateDecode` ones (deflate.mojo)
           ─▶ from content streams (those with `BT`): pull the shown strings
              — literal `(…)` + hex `<…>` — with line breaks on Td/TD/Tm/T*/'/"
           ─▶ text
@@ -31,8 +29,7 @@ tools/pdftotext a.pdf b.pdf              # multiple files (separated by headers)
 tools/pdftotext --help
 ```
 
-`tools/pdftotext` builds the binary + zlib shim on first use and resolves the
-shim for you — no `pixi run` needed. Symlink it onto your PATH if you like:
+`tools/pdftotext` builds the binary on first use — no `pixi run` needed. Symlink it onto your PATH if you like:
 
 ```sh
 ln -s "$PWD/tools/pdftotext" ~/.local/bin/pdftotext
@@ -45,24 +42,18 @@ from pdf import read_file, extract_text
 print(extract_text(read_file("doc.pdf")))
 ```
 
-Depends on the sibling `../zlib.mojo` checkout (the `ffi` task builds its shim
-into this env). Build a consumer with `-I src -I ../zlib.mojo/src`. The compiled
-binary dlopens `libzlibmojo.so` via `$CONDA_PREFIX/lib` — `tools/pdftotext` (or
-`pixi run`) sets that; a relocated copy next to the binary works too (the
-headgate distribution does this with `@loader_path`, like flare's shims).
+It is all Mojo: a compiled program needs no zlib and no environment variables.
 
-## Install as a mojoshelf tin
+## Install
 
-Published on [mojoshelf](https://mojoshelf.org/tins/pdftotext) as `pdftotext`
-(pulls in the `zlib-mojo` tin automatically):
+From [Mojo Forge](https://forge.mojolang.org), in a pixi project:
 
 ```sh
-pixi shelf add pdftotext     # pixi mode (builds the zlib shim + .mojopkg)
-shelf add pdftotext          # or as git submodules
+pixi workspace channel add https://conda.modular.com/max https://forge.mojolang.org
+pixi add "mojo==1.3.0" "https://forge.mojolang.org::pdf"
 ```
 
-Maintainers release new versions with `shelf publish` from the repo root
-(see [getting started](https://mojoshelf.org/getting-started)).
+The package is `pdf`, like the Mojo module: conda-forge has another `pdftotext`.
 
 ## Status
 
@@ -72,7 +63,7 @@ output):
 - **Reliable content-stream selection** — an object map (scan `N G obj`, robust
   to a broken/absent xref) → page leaves (`/Type /Page` + `/Contents`) → resolve
   `/Contents` refs → decode + concatenate per page.
-- **FlateDecode** streams inflated via [zlib.mojo](https://github.com/millfolio/zlib.mojo).
+- **FlateDecode** streams inflated via [deflate.mojo](https://github.com/magmalake/deflate.mojo).
 - **Text operators** — literal `(…)` + hex `<…>` strings, line breaks on Td/TD/Tm/T*/'/".
 - **`/ToUnicode` CMaps** — per-font `bfchar`/`bfrange` maps applied (1- or 2-byte
   codes); base-14 WinAnsi fonts fall back to Latin-1.
@@ -87,4 +78,4 @@ output):
 3. **More filters** — LZW, ASCII85, ASCIIHex (v1 is FlateDecode + raw).
 4. **Encrypted / scanned-image (OCR) PDFs** — out of scope.
 
-macOS / Apple Silicon (`osx-arm64`), Mojo nightly `1.0.0b3.dev2026062206`.
+Mojo 1.3.0, on macOS (Apple Silicon) and Linux (x86-64).

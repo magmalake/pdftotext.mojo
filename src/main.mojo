@@ -10,7 +10,7 @@ the terminal.
 """
 
 from std.sys import argv
-from pdf import read_file, extract_text, _build_objmap, page_objs
+from pdftotext import read_file, extract_text, _build_objmap, page_objs
 
 
 def _usage():

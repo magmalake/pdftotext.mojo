@@ -5,10 +5,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [0.2.0] - Unreleased
 
-The first version on [Mojo Forge](https://forge.mojolang.org), as `pdf`.
+The first version on [Mojo Forge](https://forge.mojolang.org).
 
 ### Changed
 
+- **Breaking:** the Mojo module is `pdftotext`, no longer `pdf`: use
+  `from pdftotext import extract_text`.
 - Moved from the millfolio organization to [magmalake](https://magmalake.org).
 - Builds with Mojo 1.3.0; earlier compilers can't load the package.
 - Decompresses with [deflate.mojo](https://github.com/magmalake/deflate.mojo), in

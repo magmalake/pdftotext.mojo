@@ -56,22 +56,15 @@ jobs:
       - name: Unit tests
         run: pixi run --locked test
 
-      # On Mojo Forge the package is `pdf`, like the Mojo module, and it depends
-      # on the Forge package `deflate`: a published package can't depend on a git
-      # revision. The manifest keeps `pdftotext` and the git revision, which
-      # everything that depends on this repository by git uses.
+      # A published package can't depend on a git revision, so on Mojo Forge it
+      # depends on the Forge package `deflate`. The manifest keeps the git
+      # revision, which everything that depends on this repository by git uses.
       - name: Use the Mojo Forge packages
         run: |
           python3 - <<'PY'
           import re
           s = open("pixi.toml").read()
 
-          def swap(old, new):
-              global s
-              assert s.count(old) == 1, old
-              s = s.replace(old, new)
-
-          swap('\n[package]\nname = "pdftotext"\n', '\n[package]\nname = "pdf"\n')
           # In the package's own tables only; the workspace keeps the git one.
           for table in ("host", "run"):
               head = f"\n[package.{table}-dependencies]\n"

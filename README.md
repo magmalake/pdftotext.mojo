@@ -1,6 +1,6 @@
 # pdftotext.mojo
 
-[![Mojo Forge](https://img.shields.io/badge/Mojo_Forge-pdf-0ea5e9)](https://prefix.dev/channels/mojo-forge/packages/pdf) [![CI](https://github.com/magmalake/pdftotext.mojo/actions/workflows/ci.yml/badge.svg)](https://github.com/magmalake/pdftotext.mojo/actions/workflows/ci.yml)
+[![Mojo Forge](https://img.shields.io/badge/Mojo_Forge-pdftotext-0ea5e9)](https://prefix.dev/channels/mojo-forge/packages/pdftotext) [![CI](https://github.com/magmalake/pdftotext.mojo/actions/workflows/ci.yml/badge.svg)](https://github.com/magmalake/pdftotext.mojo/actions/workflows/ci.yml)
 
 Part of [**magmalake**](https://magmalake.org) — data lake building blocks in Mojo.
 
@@ -9,6 +9,11 @@ parses the PDF itself and decompresses `/FlateDecode` streams with
 [deflate.mojo](https://github.com/magmalake/deflate.mojo). Built for headgate's
 [document mode](https://github.com/millfolio/headgate/blob/main/DOCUMENT-MODE.md):
 extract text from your files locally, so the bytes never leave the machine.
+
+It only extracts text: it doesn't write or edit PDFs, or read images, forms or
+metadata. It can't open encrypted PDFs or read scanned ones. Files from PDF 1.5 on
+can keep their objects in compressed object streams, which it only partly works
+around, so **text can be missing** from those. See [Status](#status).
 
 ## Pipeline
 
@@ -38,7 +43,7 @@ ln -s "$PWD/tools/pdftotext" ~/.local/bin/pdftotext
 Equivalents: `pixi run extract -- file.pdf`, and `pixi run test` (the gates).
 
 ```mojo
-from pdf import read_file, extract_text
+from pdftotext import read_file, extract_text
 print(extract_text(read_file("doc.pdf")))
 ```
 
@@ -50,10 +55,11 @@ From [Mojo Forge](https://forge.mojolang.org), in a pixi project:
 
 ```sh
 pixi workspace channel add https://conda.modular.com/max https://forge.mojolang.org
-pixi add "mojo==1.3.0" "https://forge.mojolang.org::pdf"
+pixi add "mojo==1.3.0" "https://forge.mojolang.org::pdftotext"
 ```
 
-The package is `pdf`, like the Mojo module: conda-forge has another `pdftotext`.
+Keep the channel in the package name: conda-forge's `pdftotext` is a Python library.
+An environment can hold only one of the two.
 
 ## Status
 
